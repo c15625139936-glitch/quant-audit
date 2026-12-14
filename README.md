@@ -77,10 +77,36 @@ python3 -m qa.cli audit samples/synthetic_overfit.csv --trials 2000 --name "我�
 - 交付物：无（这是你自己的理解）。
 
 ### 第 2 天 · 让工具吃下真实数据
-- 做：找 1 条你以前跑过的真实策略净值（akshare / 本地回测输出都行），导出成 `date,equity` 两列。
-- 命令：`python3 -m qa.cli audit ~/我的曲线.csv --trials 50 --name "旧策略"`
+
+先找到你的曲线，三条路选一条（`你的曲线.csv` 是占位符，必须换成真实路径）：
+
+```bash
+# ① 你以前导出过 CSV：先找出来
+ls -lt ~/Downloads/*.csv ~/Desktop/*.csv 2>/dev/null | head; mdfind -onlyin ~ "kMDItemFSName == '*.csv'" | head
+
+# ② 有回测代码但没导出净值：加这两行，把收益序列变成净值 CSV
+#    df 里只要有 date 列和 return（或 equity）列即可
+python3 -c "import pandas as pd; df=pd.read_csv('backtest.csv'); df['equity']=(1+df['return']).cumprod(); df[['date','equity']].to_csv('my_curve.csv',index=False)"
+
+# ③ 什么都没有：拉一条真实指数当练手（akshare，国内可通；价格指数不含分红，Sharpe 会略偏低）
+pip install akshare
+python3 - <<'EOF'
+import akshare as ak
+df = ak.index_zh_a_hist(symbol="000300", period="daily", start_date="20150101", end_date="20261231")
+df[["日期", "收盘"]].rename(columns={"日期": "date", "收盘": "equity"}).to_csv("samples/real_hs300.csv", index=False)
+EOF
+```
+
+然后体检：
+
+```bash
+python3 -m qa.cli audit my_curve.csv --trials 50 --name "旧策略"
+# 指数数据记得指定列名：--date-col date --value-col equity
+```
+
 - 验收：报告能生成，且你能指出它给的哪一条诊断你不同意、为什么（不同意是好事，说明你在用判断而不是信工具）。
 - 交付物：`reports/` 里多一份真实数据的报告。
+- **不要为了跑通而伪造一条好看的曲线**——这一天唯一的产出是「你敢把自己的东西交给自己审」。
 
 ### 第 3–4 天 · 客户发现（3 场访谈）
 - 做：按 `ops/interview-script.md` 约人，**先做 3 场**，每场 20 分钟。只问过去，不介绍产品。
