@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>回测体检 · 先证明你的策略不是运气，再谈规模</title>
+<style>
+  :root{
+    --ink:#12141a; --sub:#5b6270; --line:#e5e3dd; --bg:#faf9f6;
+    --accent:#0f4c3a; --accent-soft:#e7f0ec; --warn:#b3261e;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    line-height:1.6;-webkit-font-smoothing:antialiased}
+  a{color:var(--accent)}
+  .wrap{max-width:960px;margin:0 auto;padding:0 22px}
+  header{position:sticky;top:0;z-index:9;background:rgba(250,249,246,.92);
+    backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+  .nav{display:flex;align-items:center;justify-content:space-between;height:58px}
+  .brand{font-weight:700;letter-spacing:.2px}
+  .nav a.menu{margin-left:20px;color:var(--sub);text-decoration:none;font-size:14px}
+  .nav a.menu:hover{color:var(--ink)}
+  .btn{display:inline-block;padding:11px 20px;border-radius:10px;background:var(--accent);
+    color:#fff;text-decoration:none;font-weight:600;font-size:15px;border:1px solid var(--accent)}
+  .btn.ghost{background:transparent;color:var(--accent)}
+  .hero{padding:64px 0 40px}
+  h1{font-size:40px;line-height:1.22;margin:0 0 18px;letter-spacing:-.5px}
+  .lead{font-size:18px;color:var(--sub);max-width:680px;margin:0 0 14px}
+  .kv{font-size:14px;color:var(--sub);margin:0 0 26px}
+  .kv b{color:var(--ink)}
+  .cta-row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+  .note{font-size:13px;color:var(--sub)}
+  section{padding:34px 0;border-top:1px solid var(--line)}
+  h2{font-size:22px;margin:0 0 14px}
+  h3{font-size:15px;margin:22px 0 8px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+  .card .t{font-weight:600;font-size:15px;margin-bottom:6px}
+  .card .d{font-size:14px;color:var(--sub)}
+  .quote{border-left:3px solid var(--accent);padding:4px 0 4px 16px;color:var(--sub);font-size:16px;margin:8px 0 0}
+  ul{padding-left:20px;margin:8px 0}
+  li{margin:6px 0;font-size:15px}
+  table{width:100%;border-collapse:collapse;font-size:14px;background:#fff;
+    border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  th,td{padding:11px 13px;text-align:left;border-bottom:1px solid var(--line)}
+  th{background:#f4f2ec;font-weight:600;font-size:13px;color:var(--sub)}
+  tr:last-child td{border-bottom:none}
+  .price{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:16px}
+  .plan{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px}
+  .plan.hi{border-color:var(--accent);box-shadow:0 6px 24px rgba(15,76,58,.08)}
+  .plan .amt{font-size:30px;font-weight:700;letter-spacing:-.5px}
+  .plan .amt span{font-size:13px;font-weight:500;color:var(--sub)}
+  .plan .tag{font-size:12px;color:var(--accent);background:var(--accent-soft);
+    display:inline-block;padding:3px 9px;border-radius:999px;margin-bottom:8px}
+  .plan ul{font-size:14px;color:var(--sub)}
+  footer{padding:30px 0 50px;color:var(--sub);font-size:13px;border-top:1px solid var(--line)}
+  .hidden{display:none!important}
+  .toggle{display:inline-flex;border:1px solid var(--line);border-radius:999px;background:#fff;overflow:hidden}
+  .toggle button{border:0;background:transparent;padding:7px 16px;font-size:13px;cursor:pointer;color:var(--sub)}
+  .toggle button.on{background:var(--accent);color:#fff}
+  @media(max-width:600px){h1{font-size:30px}.hero{padding:40px 0 28px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <div class="brand">回测体检</div>
+    <div>
+      <a class="menu" href="#how">怎么用</a>
+      <a class="menu" href="#pricing">定价</a>
+      <a class="btn" href="#pricing">上传一条净值曲线</a>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- ===== 首屏：5 秒说清是谁、给谁、替代了什么 ===== -->
+  <div class="hero">
+    <h1>你的回测年化 30%，<br>但它可能只是运气。</h1>
+    <p class="lead">
+      上传一条净值曲线，60 秒出一份体检报告：这个 Sharpe 在统计上站不站得住、是不是试了太多次挑出来的、
+      净值有没有被平滑估值虚高、样本长度够不够证明它。
+    </p>
+    <p class="kv">
+      <b>给谁</b>：要拿这条曲线去募资 / 上实盘 / 卖给客户的量化研究者、小型私募、家办、策略买方。<br>
+      <b>替代什么</b>：替代「再跑一次回测」和「找人帮你看看」——你已经有回测了，缺的是有人告诉它是不是假的。
+    </p>
+    <div class="cta-row">
+      <a class="btn" href="#pricing">看看一份报告长什么样</a>
+      <a class="btn ghost" href="#how">先读诊断标准</a>
+    </div>
+    <p class="note" style="margin-top:14px">
+      不上传就不跑策略、不连券商账户、不要你的密钥。只吃 CSV。
+    </p>
+  </div>
+
+  <!-- ===== 痛点：一句用户原话 ===== -->
+  <section id="pain">
+    <p class="quote">
+      「我知道我的 Sharpe 是挑参数挑出来的，但我不知道挑出来之后它还值多少。」
+      —— 这就是这个产品存在的唯一理由。
+    </p>
+  </section>
+
+  <!-- ===== 怎么用 ===== -->
+  <section id="how">
+    <h2>三步，不需要装任何东西</h2>
+    <div class="grid">
+      <div class="card"><div class="t">1 · 导出 CSV</div>
+        <div class="d">两列就够：日期 + 净值（或收益率）。中英文列名都能认，顺序乱了也能处理。</div></div>
+      <div class="card"><div class="t">2 · 跑体检</div>
+        <div class="d">本地一行命令，或上传到网页。告诉你试过几次参数组合，结果会跟着改。</div></div>
+      <div class="card"><div class="t">3 · 拿报告</div>
+        <div class="d">一个自包含 HTML：结论徽章、7 项诊断、净值与回撤图、月度收益表。可以直接发给 LP。</div></div>
+    </div>
+
+    <h3>报告会替你回答这四个问题</h3>
+    <table>
+      <tr><th>问题</th><th>检验</th><th>不合格意味着</th></tr>
+      <tr><td>这点样本够证明它吗</td><td>MinTRL 最短可接受样本</td><td>再等等，别加仓、别披露</td></tr>
+      <tr><td>是不是挑参数挑出来的</td><td>Deflated Sharpe（按试验次数折减）</td><td>这个 Sharpe 是搜索的产物，不是策略</td></tr>
+      <tr><td>Sharpe 真的大于 0 吗</td><td>块 bootstrap 95% 置信区间</td><td>「没本事」和「有本事」都能解释</td></tr>
+      <tr><td>净值有没有被平滑虚高</td><td>Lo (2002) 自相关修正</td><td>改用真实成交价重算，修正后才是真实水平</td></tr>
+    </table>
+  </section>
+
+  <!-- ===== 定价：A/B 两个版本，用 ?price=a / ?price=b 切换 ===== -->
+  <section id="pricing">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap">
+      <h2 style="margin:0">定价</h2>
+      <div class="toggle" role="group" aria-label="定价版本切换">
+        <button id="ta" class="on" type="button">版本 A</button>
+        <button id="tb" type="button">版本 B</button>
+      </div>
+    </div>
+
+    <!-- 版本 A：按次付费，降低第一次试的门槛 -->
+    <div id="pa">
+      <p class="note" style="margin-top:12px">版本 A · 按次付费：先让你花最少的钱确认这东西准不准。</p>
+      <div class="price">
+        <div class="plan">
+          <span class="tag">单次</span>
+          <div class="amt">¥199 <span>/ 份报告</span></div>
+          <ul>
+            <li>1 条净值曲线，1 份完整 HTML 报告</li>
+            <li>7 项诊断 + 净值/回撤图 + 月度收益表</li>
+            <li>可自行填写真实试验次数重算</li>
+            <li>不订阅、不自动续费</li>
+          </ul>
+          <p style="margin-top:14px"><a class="btn ghost" href="mailto:hi@example.com?subject=单次体检">买一份</a></p>
+        </div>
+        <div class="plan hi">
+          <span class="tag">推荐</span>
+          <div class="amt">¥499 <span>/ 月</span></div>
+          <ul>
+            <li>每月 10 份报告，覆盖一整个策略池</li>
+            <li>对比视图：哪个策略先被淘汰</li>
+            <li>改参数后重跑，看结论怎么翻转</li>
+            <li>年付 ¥4,990（省 2 个月）</li>
+          </ul>
+          <p style="margin-top:14px"><a class="btn" href="mailto:hi@example.com?subject=月付体检">开始</a></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 版本 B：按「尽调」卖，价格锚在决策风险上 -->
+    <div id="pb" class="hidden">
+      <p class="note" style="margin-top:12px">版本 B · 按决策收费：锚定「买错一个策略要亏多少钱」。</p>
+      <div class="price">
+        <div class="plan">
+          <span class="tag">自助</span>
+          <div class="amt">¥0 <span>/ 首份</span></div>
+          <ul>
+            <li>免费体检一次，先看结论对不对</li>
+            <li>完整 7 项诊断，报告带水印</li>
+            <li>后续每份 ¥299</li>
+          </ul>
+          <p style="margin-top:14px"><a class="btn ghost" href="mailto:hi@example.com?subject=免费首份">先试一份</a></p>
+        </div>
+        <div class="plan hi">
+          <span class="tag">尽调套餐</span>
+          <div class="amt">¥2,999 <span>/ 次</span></div>
+          <ul>
+            <li>最多 5 条曲线横向对比 + 书面结论</li>
+            <li>附「该问管理人哪 10 个问题」清单</li>
+            <li>48 小时内交付，可开票</li>
+            <li>适合买第三方策略 / 投前尽调</li>
+          </ul>
+          <p style="margin-top:14px"><a class="btn" href="mailto:hi@example.com?subject=尽调套餐">预约</a></p>
+        </div>
+      </div>
+    </div>
+    <p class="note" style="margin-top:14px">
+      两版差异只在「怎么收费」，产品能力完全相同。上线后每周只看一个数：
+      访问 → 留下邮箱 → 付费，哪一版转化高就留哪一版。
+    </p>
+  </section>
+
+  <!-- ===== 不做什么：建立信任，也筛掉不合适的客户 ===== -->
+  <section id="no">
+    <h2>它不做什么</h2>
+    <ul>
+      <li>不做信号、不选股、不给买卖建议——它只判断「你已有的结果可不可信」。</li>
+      <li>不保证策略未来赚钱。通过体检只说明「统计上没发现作弊痕迹」。</li>
+      <li>不碰你的券商账户和 API 密钥。</li>
+    </ul>
+    <p class="note" style="margin-top:10px">
+      如果你想要的是「帮我找个能赚钱的策略」，这个产品对你没用，别买。
+    </p>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    回测体检 · 一个独立开发者做的统计诊断工具。报告方法引用 Bailey &amp; López de Prado (2012, 2014)、Lo (2002)。<br>
+    历史表现不预示未来结果；本页面不构成投资建议。
+  </div>
+</footer>
+
+<script>
+(function(){
+  var pa=document.getElementById('pa'), pb=document.getElementById('pb');
+  var ta=document.getElementById('ta'), tb=document.getElementById('tb');
+  function pick(v){
+    var isB = v === 'b';
+    pa.classList.toggle('hidden', isB);
+    pb.classList.toggle('hidden', !isB);
+    ta.classList.toggle('on', !isB);
+    tb.classList.toggle('on', isB);
+  }
+  ta.addEventListener('click', function(){ pick('a'); history.replaceState(null,'','?price=a#pricing'); });
+  tb.addEventListener('click', function(){ pick('b'); history.replaceState(null,'','?price=b#pricing'); });
+  var q = new URLSearchParams(location.search).get('price');
+  if (q === 'b') pick('b');
+})();
+</script>
+</body>
+</html>
