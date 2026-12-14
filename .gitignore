@@ -6,3 +6,6 @@ __pycache__/
 venv/
 .DS_Store
 *.egg-info/
+
+# 报告是生成物，每次跑 run_all 都会重写；入库只会让 git pull 反复冲突
+reports/*.html
