@@ -8,7 +8,7 @@ cd "$(dirname "$0")/.."
 PY="${PYTHON:-python3}"
 line() { printf '\n\033[1m%s\033[0m\n' "──────── $1 ────────"; }
 
-line "0/5 自检：23 个测试"
+line "0/5 自检：全部单元测试"
 $PY -m unittest discover -s tests 2>&1 | tail -3
 
 line "1/5 单条净值体检（三条模拟曲线）"
