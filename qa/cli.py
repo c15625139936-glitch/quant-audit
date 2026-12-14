@@ -7,6 +7,7 @@ from pathlib import Path
 
 from qa import audit as audit_mod
 from qa import loaders, pbo, report
+from qa import memo as memo_mod
 
 ICON = {"critical": "✗", "warning": "!", "info": "·"}
 
@@ -51,6 +52,19 @@ def main(argv: list[str] | None = None) -> int:
     p_pbo.add_argument("--ppy", type=int, default=252)
     p_pbo.add_argument("--max-partitions", type=int, default=2000)
 
+    p_memo = sub.add_parser("memo", help="出一页《策略尽调意见书》（给决策者看的版本）")
+    p_memo.add_argument("csv")
+    p_memo.add_argument("--name", default=None)
+    p_memo.add_argument("--client", default="（委托方）")
+    p_memo.add_argument("--issuer", default="独立分析")
+    p_memo.add_argument("--contact", default="")
+    p_memo.add_argument("--data-note", default="")
+    p_memo.add_argument("--trials", type=int, default=1)
+    p_memo.add_argument("--ppy", type=int, default=252)
+    p_memo.add_argument("--matrix", default=None, help="可选：参数矩阵 CSV，用来算 PBO")
+    p_memo.add_argument("--splits", type=int, default=10)
+    p_memo.add_argument("-o", "--out", default=None)
+
     b = sub.add_parser("batch", help="批量体检一个目录")
     b.add_argument("dir")
     b.add_argument("--trials", type=int, default=1)
@@ -58,6 +72,32 @@ def main(argv: list[str] | None = None) -> int:
     b.add_argument("-o", "--outdir", default="reports")
 
     args = p.parse_args(argv)
+
+    if args.cmd == "memo":
+        path = Path(args.csv)
+        if not path.exists():
+            print(f"找不到文件：{path}", file=sys.stderr)
+            return 2
+        returns = loaders.load_returns(path)
+        res = audit_mod.audit(returns, args.ppy, args.trials)
+        pbo_res = None
+        if args.matrix:
+            mp = Path(args.matrix)
+            if not mp.exists():
+                print(f"找不到矩阵：{mp}", file=sys.stderr)
+                return 2
+            pbo_res = pbo.pbo_cscv(loaders.load_matrix(mp), args.splits, args.ppy)
+        name = args.name or path.stem
+        out = Path(args.out) if args.out else Path(f"reports/memo_{path.stem}.html")
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(
+            memo_mod.render(res, pbo_res,
+                            memo_mod.Memo(args.client, args.issuer, args.contact, args.data_note),
+                            name),
+            encoding="utf-8",
+        )
+        print(f"意见书已生成：{out}   结论 {res.verdict}（{res.score}/100）")
+        return 0
 
     if args.cmd == "pbo":
         path = Path(args.csv)

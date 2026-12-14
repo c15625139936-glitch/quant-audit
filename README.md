@@ -83,6 +83,21 @@ python3 -m qa.cli pbo samples/trials_tuned.csv      # 看「调参调到历史�
 
 > 成交假设（收盘价 vs 下一根开盘 + 盘口深度）没法只看净值就自动化——它需要你的信号和成交明细。这一条在 `content/06-huice-haokan-shitou-kuiqian.md` 里是人工检查项，别指望工具替你做。
 
+## 0.6 意见书：报告好看不等于能收钱
+
+`audit` 出的是**体检单**（给研究者自己看，信息全）。真正交付给客户的是一页 A4 **意见书**：只有判决、三条必改、八个数字。
+
+```bash
+python3 -m qa.cli memo samples/real_000300.csv --name "沪深300" \
+    --client "某私募" --issuer "回测体检" --contact "微信 xxx"
+# 有参数矩阵就一起算 PBO
+python3 -m qa.cli memo samples/synthetic_overfit.csv --trials 2000 \
+    --matrix samples/trials_tuned.csv --name "演示策略"
+```
+
+它解决的是一个具体的商业问题：**买家不为图表付钱，为「有人替我把话说清楚」付钱。**
+三条必改必须是祈使句（「重做参数邻域，而不是微调」），不是诊断名（「参数针尖」）。诊断名留给你自己看。
+
 ## 1. 为什么是这个产品（定位，别背下来，要能 5 秒说出口）
 
 **给谁**：要拿净值曲线去募资、上实盘、卖给客户的人——量化爱好者、小型私募、家办、策略买方。
@@ -208,7 +223,7 @@ python3 -m qa.cli audit my_curve.csv --trials 50 --name "旧策略"
 | 客户发现 | `ops/interview-script.md` | 10 份记录 + 一页结论 |
 | 定位 | `landing/index.html` 首屏 | 5 秒测试 2/3 通过 |
 | 分发（程序化 SEO + 被 AI 引用） | 第 10–11 天产出的 `content/*.md` | 10 页长尾内容 |
-| 定价与留存 | `landing/index.html` 的 A/B 两版定价 | 两版跑同一批流量，看付费转化 |
+| 定价与留存 | `landing/index.html` 的 A/B 两版定价 + `qa memo` 意见书 | 两版跑同一批流量，看付费转化 |
 | 运营仪表盘 | `ops/metrics.csv` | 每周只填 4 个数的趋势 |
 
 ---

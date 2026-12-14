@@ -1,0 +1,48 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<title>策略尽调意见书 · 沪深300（价格指数）</title>
+<style>
+  @page { size: A4; margin: 15mm; }
+  body { margin:0; background:#F4F3EE; color:#12141A;
+    font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    line-height:1.6; -webkit-font-smoothing:antialiased; }
+  .page { max-width:720px; margin:0 auto; background:#fff; padding:30px 34px 26px; }
+  @media print { body { background:#fff } .page { padding:0; max-width:none } }
+</style></head><body><div class="page">
+
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px">
+    <div>
+      <div style="font-size:11px;letter-spacing:1.2px;color:#8A8F98">STRATEGY DUE DILIGENCE MEMO</div>
+      <div style="font-size:20px;font-weight:700;margin-top:5px">策略尽调意见书</div>
+      <div style="font-size:12px;color:#5B6270;margin-top:4px">标的：沪深300（价格指数）　委托方：示例委托方</div>
+    </div>
+    <div style="text-align:right;font-size:11.5px;color:#5B6270;line-height:1.7">
+      出具日期 2026-12-14<br>出具方 回测体检<br>依据：日频净值 5328 个观测
+    </div>
+  </div>
+
+  <div style="margin-top:20px;padding:15px 17px;background:#FDEAEA;border-radius:10px">
+    <div style="font-size:12px;color:#5B6270">结论</div>
+    <div style="font-size:22px;font-weight:800;margin:2px 0 6px">不通过　
+      <span style="font-size:12px;font-weight:600;color:#5B6270">评分 58 / 100</span></div>
+    <div style="font-size:13px;line-height:1.7">该策略净值尚不足以支持任何加仓、对外披露或募集动作。首要障碍：Sharpe 的 95% 区间跨过 0。</div>
+  </div>
+
+  <div style="margin-top:22px">
+    <div style="font-size:13px;font-weight:700;margin-bottom:9px">必改项（按优先级）</div>
+    <ol style="margin:0;padding-left:18px"><li style="margin:0 0 10px"><div style="font-size:13px;font-weight:600;line-height:1.55">1. 把它当作未验证假设，而不是已验证策略。</div><div style="font-size:11.5px;color:#6B7280;line-height:1.6;margin-top:2px">Sharpe 的 95% 区间跨过 0｜Sharpe 点估计 0.39，95% 区间 [-0.04, 0.87]。区间包含 0 意味着「没本事」和「有本事」都能解释这份净值。</div></li><li style="margin:0 0 10px"><div style="font-size:13px;font-weight:600;line-height:1.55">2. 评估资金占用成本与投资人赎回风险，别只看 CAGR。</div><div style="font-size:11.5px;color:#6B7280;line-height:1.6;margin-top:2px">回撤恢复期占样本一半以上｜最深回撤 -72.3%，恢复用了 6996 天，相当于样本长度的 91%。</div></li></ol>
+  </div>
+
+  <div style="margin-top:22px">
+    <div style="font-size:13px;font-weight:700;margin-bottom:9px">关键数字</div>
+    <table style="width:100%;border-collapse:collapse;border-top:1px solid #E6E4DE"><tr><td style="padding:7px 10px;border-bottom:1px solid #E6E4DE;color:#5B6270;font-size:12px;width:46%">年化收益 / 波动</td><td style="padding:7px 10px;border-bottom:1px solid #E6E4DE;font-size:12.5px;font-weight:600;text-align:right">6.9% / 25.0%</td></tr><tr><td style="padding:7px 10px;border-bottom:1px solid #E6E4DE;color:#5B6270;font-size:12px;width:46%">Sharpe（自相关修正后）</td><td style="padding:7px 10px;border-bottom:1px solid #E6E4DE;font-size:12.5px;font-weight:600;text-align:right">0.39（0.38）</td></tr><tr><td style="padding:7px 10px;border-bottom:1px solid #E6E4DE;color:#5B6270;font-size:12px;width:46%">Sharpe 95% 置信区间</td><td style="padding:7px 10px;border-bottom:1px solid #E6E4DE;font-size:12.5px;font-weight:600;text-align:right">[-0.04, 0.87]</td></tr><tr><td style="padding:7px 10px;border-bottom:1px solid #E6E4DE;color:#5B6270;font-size:12px;width:46%">最短可接受样本（MinTRL）</td><td style="padding:7px 10px;border-bottom:1px solid #E6E4DE;font-size:12.5px;font-weight:600;text-align:right">17.9 年（当前样本 21.1 年）</td></tr><tr><td style="padding:7px 10px;border-bottom:1px solid #E6E4DE;color:#5B6270;font-size:12px;width:46%">Deflated Sharpe（按 1 次试验）</td><td style="padding:7px 10px;border-bottom:1px solid #E6E4DE;font-size:12.5px;font-weight:600;text-align:right">96%</td></tr><tr><td style="padding:7px 10px;border-bottom:1px solid #E6E4DE;color:#5B6270;font-size:12px;width:46%">PBO / 参数邻域</td><td style="padding:7px 10px;border-bottom:1px solid #E6E4DE;font-size:12.5px;font-weight:600;text-align:right">未提供参数矩阵，无法评估</td></tr><tr><td style="padding:7px 10px;border-bottom:1px solid #E6E4DE;color:#5B6270;font-size:12px;width:46%">最大回撤 / 恢复期</td><td style="padding:7px 10px;border-bottom:1px solid #E6E4DE;font-size:12.5px;font-weight:600;text-align:right">-72.3% / 6996 天</td></tr><tr><td style="padding:7px 10px;border-bottom:1px solid #E6E4DE;color:#5B6270;font-size:12px;width:46%">样本区间</td><td style="padding:7px 10px;border-bottom:1px solid #E6E4DE;font-size:12.5px;font-weight:600;text-align:right">2005-01-05 → 2026-12-11（5328 个观测）</td></tr></table>
+  </div>
+
+  <div style="margin-top:20px;padding-top:12px;border-top:1px solid #E6E4DE;
+    font-size:10.5px;color:#8A8F98;line-height:1.75">
+    方法：MinTRL 与 Deflated Sharpe 依 Bailey &amp; López de Prado (2012, 2014)；自相关修正依 Lo (2002)；
+    置信区间为循环块 bootstrap；PBO 为 CSCV（Bailey, Borwein, López de Prado &amp; Zhu, 2014）。
+    
+    本意见书仅基于所提供数据的统计特征作出判断，不核实数据来源真实性，不构成投资建议；历史表现不预示未来结果。
+    
+  </div>
+</div></body></html>

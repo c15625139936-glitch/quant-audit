@@ -158,3 +158,33 @@ class TestPBO(unittest.TestCase):
         m = loaders.load_matrix(SAMPLES / "trials_robust.csv")
         self.assertEqual(m.shape[1], 20)
         self.assertTrue(m.index.is_monotonic_increasing)
+
+
+class TestMemo(unittest.TestCase):
+    """意见书是交付物，必须单页、无外链、带免责声明。"""
+
+    def test_memo_contains_verdict_and_three_actions(self):
+        from qa import memo as memo_mod
+        res = audit_mod.audit(loaders.load_returns(SAMPLES / "synthetic_overfit.csv"), n_trials=2000)
+        doc = memo_mod.render(res, None, memo_mod.Memo(client="某私募"), name="演示策略")
+        self.assertIn("不通过", doc)
+        self.assertIn("某私募", doc)
+        self.assertIn("必改项", doc)
+        self.assertIn("不构成投资建议", doc)
+        self.assertNotIn("<script", doc)
+        self.assertNotIn("https://", doc)
+        self.assertEqual(doc.count("1. "), 1)
+
+    def test_memo_with_pbo_mentions_pin_parameter(self):
+        from qa import memo as memo_mod
+        from qa import pbo
+        res = audit_mod.audit(loaders.load_returns(SAMPLES / "synthetic_overfit.csv"), n_trials=2000)
+        pr = pbo.pbo_cscv(loaders.load_matrix(SAMPLES / "trials_tuned.csv"))
+        doc = memo_mod.render(res, pr, name="演示策略")
+        self.assertIn("参数针尖", doc)
+
+    def test_memo_never_leaks_placeholders(self):
+        from qa import memo as memo_mod
+        res = audit_mod.audit(loaders.load_returns(SAMPLES / "real_000300.csv"))
+        doc = memo_mod.render(res, name="沪深300")
+        self.assertNotIn("__", doc)
