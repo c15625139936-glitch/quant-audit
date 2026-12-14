@@ -94,7 +94,8 @@ python3 scripts/fetch_index.py --symbol 000300 --start 20150101     # 沪深300�
 python3 -m qa.cli audit samples/real_000300.csv --name "沪深300"
 ```
 
-> akshare 1.20.44 起 `index_zh_a_hist` 更名为 `index_zh_hist_em`；`scripts/fetch_index.py` 两个名字都试，并按关键字认列名（`日期/收盘` 或 `date/close` 都行），不用你改代码。遇到东财 `Push2RateLimitError` 是 IP 限流，等 5 分钟再试，别连续重试。
+> 仓库里已经带了一份真实数据 `samples/real_000300.csv`（沪深300 收盘价，2005-01-04 → 2026-12-11，新浪源），可以直接跑，不用等接口。
+> `scripts/fetch_index.py` 默认走新浪（`index_zh_daily_sina`，稳定），失败才退东方财富（`index_zh_hist_em`，常报 `Push2RateLimitError` 即 IP 限流，等 5 分钟再试、别连打）。akshare 1.20.44 起旧函数名全部失效，脚本只调新名并自动补 `sh/sz` 前缀。
 
 然后体检：
 

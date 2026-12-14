@@ -1,29 +1,41 @@
 """拉一条真实指数行情，存成 date,equity 两列，供 qa.cli audit 直接吃。
 
 用法：
-    python3 scripts/fetch_index.py --symbol 000300 --start 20150101 --out samples/real_hs300.csv
-    python3 scripts/fetch_index.py --symbol 399006 --start 20180101   # 创业板指
+    python3 scripts/fetch_index.py --symbol 000300 --start 20050101
+    python3 scripts/fetch_index.py --symbol 399006 --start 20180101     # 创业板指
+    python3 scripts/fetch_index.py --symbol 000905 --source em          # 中证500，走东方财富
 
-依赖 akshare（可选装：pip install akshare）。akshare 1.20.44 起 index_zh_a_hist 更名为
-index_zh_hist_em，这里两个名字都试，避免版本差异把你卡住。
+依赖 akshare（pip install akshare）。数据源默认走新浪（index_zh_daily_sina，稳定、不常限流），
+失败再退回东方财富（index_zh_hist_em）。akshare 1.20.44 起旧名全部失效，这里只调新名。
 """
 from __future__ import annotations
 
 import argparse
 import sys
 
+# 指数代码 → 新浪格式（sh/sz 前缀）。规则：39 开头深市，其余沪市。
+def to_sina_symbol(symbol: str) -> str:
+    s = symbol.strip().lower()
+    if s[:2] in ("sh", "sz", "bj"):
+        return s
+    return ("sz" if s.startswith("39") else "sh") + s
 
-def fetch(symbol: str, start: str, end: str, period: str = "daily"):
+
+def fetch_sina(symbol: str):
     import akshare as ak
 
-    fn = getattr(ak, "index_zh_hist_em", None) or getattr(ak, "index_zh_a_hist", None)
-    if fn is None:
-        raise SystemExit("当前 akshare 版本找不到指数接口，请 pip install -U akshare")
-    return fn(symbol=symbol, period=period, start_date=start, end_date=end)
+    return ak.index_zh_daily_sina(symbol=to_sina_symbol(symbol))
+
+
+def fetch_em(symbol: str, start: str, end: str, period: str):
+    import akshare as ak
+
+    return ak.index_zh_hist_em(symbol=symbol.strip()[-6:], period=period,
+                               start_date=start, end_date=end)
 
 
 def to_curve(df):
-    """从行情表里挑出日期列和收盘列。列名各版本不同，所以按关键字找，不写死。"""
+    """挑出日期列与收盘列。中英文列名都认，不写死。"""
     import pandas as pd
 
     cols = [str(c) for c in df.columns]
@@ -41,28 +53,44 @@ def to_curve(df):
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description="拉真实指数行情 → date,equity CSV")
     p.add_argument("--symbol", default="000300", help="指数代码，默认沪深300")
-    p.add_argument("--start", default="20150101")
+    p.add_argument("--start", default="20050101")
     p.add_argument("--end", default="20301231")
     p.add_argument("--period", default="daily", choices=["daily", "weekly", "monthly"])
+    p.add_argument("--source", default="auto", choices=["auto", "sina", "em"])
     p.add_argument("--out", default=None)
     args = p.parse_args(argv)
 
-    out = args.out or f"samples/real_{args.symbol}.csv"
-    try:
-        raw = fetch(args.symbol, args.start, args.end, args.period)
-    except SystemExit:
-        raise
-    except Exception as exc:  # noqa: BLE001
-        print(f"取数失败（{type(exc).__name__}: {exc}）", file=sys.stderr)
-        print("可以试试：--symbol 000001（上证）/ 399006（创业板）/ 000905（中证500）；"
-              "或直接在行情软件里导出 CSV。", file=sys.stderr)
+    out = args.out or f"samples/real_{args.symbol.strip()[-6:]}.csv"
+    order = {"auto": ["sina", "em"], "sina": ["sina"], "em": ["em"]}[args.source]
+
+    raw, used = None, ""
+    for src in order:
+        try:
+            raw = fetch_sina(args.symbol) if src == "sina" else \
+                fetch_em(args.symbol, args.start, args.end, args.period)
+            if raw is not None and len(raw) > 0:
+                used = src
+                break
+        except Exception as exc:  # noqa: BLE001
+            print(f"[{src}] 取数失败：{type(exc).__name__}: {str(exc)[:120]}", file=sys.stderr)
+
+    if raw is None or used == "":
+        print("两个数据源都失败。可以：等 5 分钟再试（东财限流）、"
+              "或直接在行情软件里导出 date,equity 两列 CSV。", file=sys.stderr)
         return 1
 
     curve = to_curve(raw)
+    curve = curve[curve["date"] >= _fmt(args.start)]
+    curve = curve[curve["date"] <= _fmt(args.end)]
     curve.to_csv(out, index=False)
-    print(f"{out}  {len(curve)} 行  {curve['date'].iloc[0]} → {curve['date'].iloc[-1]}")
-    print(curve.head(3).to_string(index=False))
+    print(f"数据源 {used} → {out}  {len(curve)} 行  {curve['date'].iloc[0]} → {curve['date'].iloc[-1]}")
+    print(curve.tail(3).to_string(index=False))
     return 0
+
+
+def _fmt(yyyymmdd: str) -> str:
+    s = yyyymmdd.replace("-", "")
+    return f"{s[:4]}-{s[4:6]}-{s[6:8]}"
 
 
 if __name__ == "__main__":
