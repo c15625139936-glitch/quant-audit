@@ -211,3 +211,19 @@ class TestNearZeroCI(unittest.TestCase):
         self.assertIn("ci_near_zero", codes)
         self.assertEqual(res.verdict, "存疑")
         self.assertLess(res.score, 100)
+
+
+class TestRecoveryHonesty(unittest.TestCase):
+    """沪深300 从没回到 2007 年高点。说「恢复用了 6996 天」是错的，必须说「至今未恢复」。"""
+
+    def test_unrecovered_is_flagged_as_lower_bound(self):
+        res = audit_mod.audit(loaders.load_returns(SAMPLES / "real_000300.csv"))
+        self.assertFalse(res.m["max_dd_recovered"])
+        text = " ".join(f.detail for f in res.findings)
+        self.assertIn("至今未恢复", text)
+        self.assertIn("下限", text)
+
+    def test_recovered_case_says_recovered(self):
+        res = audit_mod.audit(loaders.load_returns(SAMPLES / "synthetic_good.csv"))
+        self.assertTrue(res.m["max_dd_recovered"])
+        self.assertNotIn("至今未恢复", " ".join(f.detail for f in res.findings))

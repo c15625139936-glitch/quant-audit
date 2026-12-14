@@ -13,16 +13,28 @@ def drawdown_series(equity: pd.Series) -> pd.Series:
 
 
 def longest_recovery_days(equity: pd.Series) -> int:
-    """从最深回撤回到前高所需的天数；没恢复则算到样本末尾。"""
+    """从最深回撤回到前高所需的天数；没恢复则算到样本末尾（此时这是下限，不是结果）。"""
+    return recovery_info(equity)[0]
+
+
+def recovery_info(equity: pd.Series) -> tuple[int, bool]:
+    """(天数, 是否真的回到前高)。未恢复时天数是「截至样本末已过多久」，只能当下限用。"""
+    days, recovered = _recovery(equity)
+    return days, recovered
+
+
+def _recovery(equity: pd.Series) -> tuple[int, bool]:
+
     dd = drawdown_series(equity)
     if dd.min() >= -1e-12:
-        return 0
+        return 0, True
     trough_idx = dd.idxmin()
     peak_before = equity.loc[:trough_idx].idxmax()
     after = equity.loc[trough_idx:]
-    recovered = after[after >= equity.loc[peak_before]]
-    end = recovered.index[0] if len(recovered) else equity.index[-1]
-    return int((pd.Timestamp(end) - pd.Timestamp(peak_before)).days)
+    hit = after[after >= equity.loc[peak_before]]
+    if len(hit):
+        return int((pd.Timestamp(hit.index[0]) - pd.Timestamp(peak_before)).days), True
+    return int((pd.Timestamp(equity.index[-1]) - pd.Timestamp(peak_before)).days), False
 
 
 def summarize(returns: pd.Series, periods_per_year: int = 252) -> dict:
@@ -68,6 +80,7 @@ def summarize(returns: pd.Series, periods_per_year: int = 252) -> dict:
         "max_dd": max_dd,
         "calmar": calmar,
         "recovery_days": longest_recovery_days(equity),
+        "max_dd_recovered": _recovery(equity)[1],
         "skew": skew,
         "kurtosis": kurt,
         "best_period": float(r.max()),

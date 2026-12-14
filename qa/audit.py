@@ -128,8 +128,12 @@ def audit(returns: pd.Series, periods_per_year: int = 252, n_trials: int = 1,
         if rec_ratio > 0.5:
             res.findings.append(Finding(
                 "slow_recovery", "回撤恢复期占样本一半以上", "warning",
-                f"最深回撤 {m['max_dd']:.1%}，恢复用了 {m['recovery_days']} 天，"
-                f"相当于样本长度的 {rec_ratio:.0%}。",
+                (f"最深回撤 {m['max_dd']:.1%}，恢复用了 {m['recovery_days']} 天，"
+                 f"相当于样本长度的 {rec_ratio:.0%}。"
+                 if m.get("max_dd_recovered", True) else
+                 f"最深回撤 {m['max_dd']:.1%} 至今未恢复，已过去 {m['recovery_days']} 天，"
+                 f"相当于样本长度的 {rec_ratio:.0%}——这是下限，不是终点。"
+                 f"要回本需要涨 {1 / (1 + m['max_dd']):.2f} 倍。"),
                 "评估资金占用成本与投资人赎回风险，别只看 CAGR。",
             ))
 
