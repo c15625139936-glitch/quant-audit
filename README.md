@@ -90,18 +90,16 @@ python3 -c "import pandas as pd; df=pd.read_csv('backtest.csv'); df['equity']=(1
 
 # ③ 什么都没有：拉一条真实指数当练手（akshare，国内可通；价格指数不含分红，Sharpe 会略偏低）
 pip install akshare
-python3 - <<'EOF'
-import akshare as ak
-df = ak.index_zh_a_hist(symbol="000300", period="daily", start_date="20150101", end_date="20261231")
-df[["日期", "收盘"]].rename(columns={"日期": "date", "收盘": "equity"}).to_csv("samples/real_hs300.csv", index=False)
-EOF
+python3 scripts/fetch_index.py --symbol 000300 --start 20150101     # 沪深300；399006 创业板，000905 中证500
+python3 -m qa.cli audit samples/real_000300.csv --name "沪深300"
 ```
+
+> akshare 1.20.44 起 `index_zh_a_hist` 更名为 `index_zh_hist_em`；`scripts/fetch_index.py` 两个名字都试，并按关键字认列名（`日期/收盘` 或 `date/close` 都行），不用你改代码。遇到东财 `Push2RateLimitError` 是 IP 限流，等 5 分钟再试，别连续重试。
 
 然后体检：
 
 ```bash
 python3 -m qa.cli audit my_curve.csv --trials 50 --name "旧策略"
-# 指数数据记得指定列名：--date-col date --value-col equity
 ```
 
 - 验收：报告能生成，且你能指出它给的哪一条诊断你不同意、为什么（不同意是好事，说明你在用判断而不是信工具）。
