@@ -9,12 +9,28 @@
 
 ## 0. 五分钟跑起来
 
+**环境**：Python ≥ 3.10，只需要 numpy + pandas（已在 pandas 2.2 与 3.1、numpy 2.5 上验证）。
+
 ```bash
+git clone https://github.com/c15625139936-glitch/quant-audit.git
 cd quant-audit
-python3 scripts/make_samples.py          # 生成 3 份模拟样本
-python3 -m qa.cli batch samples          # 批量体检，报告输出到 reports/
-open reports/synthetic_overfit.html      # Windows 用 start，Linux 用 xdg-open
+
+python3 -m venv .venv            # 强烈建议：Homebrew 的 python 不允许直接 pip install
+source .venv/bin/activate         # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+
+python3 scripts/make_samples.py      # 生成 3 份模拟样本
+python3 -m qa.cli batch samples      # 批量体检，报告输出到 reports/
+open reports/synthetic_overfit.html  # Windows 用 start，Linux 用 xdg-open
 ```
+
+| 症状 | 原因 | 解法 |
+| --- | --- | --- |
+| `ModuleNotFoundError: No module named 'numpy'` | 没装依赖，或没激活 venv | 上面三步走一遍 |
+| `error: externally-managed-environment` | Homebrew Python 禁止全局装包 | 用 venv（上面已含）；别加 `--break-system-packages` |
+| 装 pandas 时开始编译并报错 | 当前解释器太新/太旧，没有预编译 wheel | `pip install "pandas<4"` 或换用 `uv venv --python 3.13` |
+| `列 'date' 不像日期，请用 --date-col 指定` | 日期列名不在识别表里，或真的是 id 列 | `--date-col 交易日 --value-col 累计净值` |
+
 
 你会看到三行结论，这就是产品的全部价值主张：
 

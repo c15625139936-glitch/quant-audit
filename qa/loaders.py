@@ -40,8 +40,10 @@ def load_returns(path: str | Path, date_col: str | None = None,
         index = pd.to_datetime(df[dc])
     except Exception as exc:
         raise ValueError(f"列 {dc!r} 解析不成日期，请用 --date-col 指定") from exc
-    _span_ns = int(index.astype("int64").max() - index.astype("int64").min())
-    if index.isna().any() or _span_ns < 86_400_000_000_000:  # < 1 天
+    # 跨度不足一天 → 大概率不是日期列（比如把 id 当成了日期）。
+    # 用 total_seconds() 而不是比较 Timedelta，避免 pandas 2/3 的 datetime 单位差异（ns/us/s）导致误判。
+    _span = index.max() - index.min() if len(index.dropna()) > 1 else pd.Timedelta(0)
+    if index.isna().any() or _span.total_seconds() < 86400:
         raise ValueError(f"列 {dc!r} 不像日期（跨度不足一天），请用 --date-col 指定")
 
     vc = value_col or _pick(df.columns, LEVEL_HINTS) or _pick(df.columns, RETURN_HINTS)
