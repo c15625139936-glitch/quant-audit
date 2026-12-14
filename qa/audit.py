@@ -89,6 +89,18 @@ def audit(returns: pd.Series, periods_per_year: int = 252, n_trials: int = 1,
             "把它当作未验证假设，而不是已验证策略。",
         ))
 
+    elif ci_lo < 0.05:
+        # 下限 0.0007 这种「勉强大于 0」的区间，打印出来是 0.00，跟跨 0 在决策上没有区别。
+        # 门槛取 0.05：年化意义上这是个可以当 0 看的优势，低于它就不该谈「已验证」。
+        # 真实例子：中证500 全样本 SR 0.45、区间 [0.0007, 0.92]，若只按 <=0 判定会给出 100 分「通过」，
+        # 而这份净值的优势在统计上只勉强站住——这种假阳性同行一眼就看穿。
+        res.findings.append(Finding(
+            "ci_near_zero", "优势贴着噪声线", "warning",
+            f"Sharpe 点估计 {m['sharpe']:.2f}，95% 区间 [{ci_lo:.3f}, {ci_hi:.2f}]，"
+            "下限几乎等于 0。也就是说「有一定本事」和「纯运气」在 95% 置信度下还没分干净。",
+            "按未验证处理：可以继续研究，但不足以支撑加仓、对外披露或募集。",
+        ))
+
     # 3. 多重测试折损（只在真的试过 >1 个组合时才谈，否则与 MinTRL/CI 重复）
     if n_trials >= 2 and not math.isnan(dsr) and dsr < 0.95:
         sev = "critical" if dsr < 0.5 else "warning"

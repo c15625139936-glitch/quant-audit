@@ -200,3 +200,14 @@ class TestBatchRouting(unittest.TestCase):
     def test_matrix_has_many_data_columns(self):
         from qa.cli import _data_columns
         self.assertEqual(_data_columns(SAMPLES / "trials_tuned.csv"), 20)
+
+
+class TestNearZeroCI(unittest.TestCase):
+    """下限 0.0007 这种「勉强大于 0」，打印成 0.00，决策上与跨 0 没区别，不能给 100 分。"""
+
+    def test_real_500_is_not_a_clean_pass(self):
+        res = audit_mod.audit(loaders.load_returns(SAMPLES / "real_000905.csv"))
+        codes = [f.code for f in res.findings]
+        self.assertIn("ci_near_zero", codes)
+        self.assertEqual(res.verdict, "存疑")
+        self.assertLess(res.score, 100)
