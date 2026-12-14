@@ -188,3 +188,15 @@ class TestMemo(unittest.TestCase):
         res = audit_mod.audit(loaders.load_returns(SAMPLES / "real_000300.csv"))
         doc = memo_mod.render(res, name="沪深300")
         self.assertNotIn("__", doc)
+
+
+class TestBatchRouting(unittest.TestCase):
+    """参数矩阵不能当单条曲线体检：会把 20 组参数压成一条噪声曲线。"""
+
+    def test_single_curve_has_one_data_column(self):
+        from qa.cli import _data_columns
+        self.assertEqual(_data_columns(SAMPLES / "synthetic_good.csv"), 1)
+
+    def test_matrix_has_many_data_columns(self):
+        from qa.cli import _data_columns
+        self.assertEqual(_data_columns(SAMPLES / "trials_tuned.csv"), 20)

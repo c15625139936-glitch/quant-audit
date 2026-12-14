@@ -12,6 +12,13 @@ from qa import memo as memo_mod
 ICON = {"critical": "✗", "warning": "!", "info": "·"}
 
 
+def _data_columns(path: Path) -> int:
+    """数一下除了日期列之外有几个数据列。>1 就是参数矩阵。"""
+    with path.open(encoding="utf-8-sig") as fh:
+        header = fh.readline().strip().split(",")
+    return max(len(header) - 1, 0)
+
+
 def _print_summary(res, name: str, periods_per_year: int) -> None:
     m = res.m
     print(f"\n{name}  区间 {m['equity'].index[0]:%Y-%m-%d} → {m['equity'].index[-1]:%Y-%m-%d}"
@@ -70,6 +77,7 @@ def main(argv: list[str] | None = None) -> int:
     b.add_argument("--trials", type=int, default=1)
     b.add_argument("--ppy", type=int, default=252)
     b.add_argument("-o", "--outdir", default="reports")
+    b.add_argument("--splits", type=int, default=10, help="矩阵文件的 CSCV 分块数")
 
     args = p.parse_args(argv)
 
@@ -149,9 +157,16 @@ def main(argv: list[str] | None = None) -> int:
         return 2
     outdir = Path(args.outdir)
     outdir.mkdir(parents=True, exist_ok=True)
-    rows = []
+    rows, mat_rows = [], []
     for csv in sorted(d.glob("*.csv")):
+        # 参数矩阵（首列日期 + 多列净值）不能当单条曲线体检：那会把「20 组参数」压成一条
+        # 噪声曲线，得出「Sharpe 0.06、28 分」这种看似严谨实则无意义的结论。走 PBO。
         try:
+            if _data_columns(csv) > 1:
+                pr = pbo.pbo_cscv(loaders.load_matrix(csv), args.splits, args.ppy)
+                mat_rows.append((csv.stem, pr.n_trials, pr.n_obs, pr.pbo,
+                                 pr.neighbor_decay, pr.verdict))
+                continue
             returns = loaders.load_returns(csv)
             res = audit_mod.audit(returns, args.ppy, args.trials)
         except Exception as exc:  # noqa: BLE001
@@ -162,10 +177,18 @@ def main(argv: list[str] | None = None) -> int:
                           is_synthetic="synthetic" in csv.stem.lower()), encoding="utf-8")
         rows.append((csv.stem, res.verdict, res.score, res.m["sharpe"],
                      res.min_trl_years, res.dsr))
+
     print(f"\n{'策略':<28}{'结论':<8}{'评分':>6}{'Sharpe':>9}{'MinTRL':>9}{'DSR':>8}")
     for n, v, s, sr, mt, dsr in rows:
         mt_s = "inf" if mt == float("inf") else f"{mt:.1f}"
         print(f"{n:<28}{v:<8}{s:>6}{sr:>9.2f}{mt_s:>9}{dsr:>8.0%}")
+
+    if mat_rows:
+        print(f"\n{'参数矩阵':<28}{'组数':>4}{'观测':>7}{'PBO':>7}{'邻域衰减':>9}  判定")
+        for n, k, obs, pb, dec, vd in mat_rows:
+            print(f"{n:<28}{k:>4}{obs:>7}{pb:>7.0%}{dec:>9.0%}  {vd}")
+        print("（矩阵按 CSCV 评估，出的是 PBO 不是评分；单条曲线才出评分）")
+
     print(f"\n报告目录：{outdir.resolve()}")
     return 0
 
