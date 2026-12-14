@@ -136,6 +136,7 @@ python3 -m qa.cli audit my_curve.csv --trials 50 --name "旧策略"
 ### 第 3–4 天 · 客户发现（3 场访谈）
 - 做：按 `ops/interview-script.md` 约人，**先做 3 场**，每场 20 分钟。只问过去，不介绍产品。
 - 三条现成的消息在 `ops/outreach/`：`01-转介绍` → `02-社群熟人` → `03-冷私信`，每份都带「对方四种回答怎么接」。发之前先读 `ops/outreach/README.md` 的顺序和一条硬规矩。
+- 访谈约到之后，会前 30 分钟过一遍 `ops/wednesday-demo.md`：二十分钟怎么分、他会问哪三句、三条禁语、聊完当天要做什么。
 - 验收：3 份填完的记录，每份至少 3 句对方原话。
 - 交付物：`ops/interview-script.md` 里的记录模板 ×3。
 
