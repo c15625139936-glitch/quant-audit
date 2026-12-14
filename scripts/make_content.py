@@ -16,8 +16,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))          # 允许直接 python3 scripts/make_content.py
 
-from qa import audit as audit_mod      # noqa: E402
-from qa import loaders                 # noqa: E402
+from qa import audit as audit_mod
+from qa import loaders
 
 OUT = ROOT / "content"
 S = ROOT / "samples"

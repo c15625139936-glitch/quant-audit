@@ -24,6 +24,32 @@ def _pick(columns, hints):
     return None
 
 
+def load_matrix(path: str | Path, date_col: str | None = None) -> pd.DataFrame:
+    """读取「参数矩阵」：首列（或指定列）是日期，其余每一列是一组参数的期间收益。"""
+    p = Path(path)
+    if p.suffix.lower() != ".csv":
+        raise ValueError(f"只支持 .csv，收到 {p.suffix}")
+    df = pd.read_csv(p, encoding="utf-8-sig")
+    if df.shape[1] < 3:
+        raise ValueError("矩阵至少需要 1 列日期 + 2 列参数（只有一条曲线请用 audit）")
+
+    dc = date_col or _pick(df.columns, DATE_HINTS) or df.columns[0]
+    try:
+        index = pd.to_datetime(df[dc])
+    except Exception as exc:
+        raise ValueError(f"列 {dc!r} 解析不成日期，请用 --date-col 指定") from exc
+    _span = index.max() - index.min() if len(index.dropna()) > 1 else pd.Timedelta(0)
+    if index.isna().any() or _span.total_seconds() < 86400:
+        raise ValueError(f"列 {dc!r} 不像日期，请用 --date-col 指定")
+
+    num = df.drop(columns=[dc]).apply(pd.to_numeric, errors="coerce")
+    num.index = index
+    num = num.loc[~num.index.duplicated(keep="last")].sort_index().dropna(how="all")
+    if num.shape[1] < 2:
+        raise ValueError("至少需要 2 列数值型参数列")
+    return num
+
+
 def load_returns(path: str | Path, date_col: str | None = None,
                  value_col: str | None = None, is_equity: bool | None = None) -> pd.Series:
     p = Path(path)

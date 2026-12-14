@@ -6,7 +6,7 @@ import sys
 from pathlib import Path
 
 from qa import audit as audit_mod
-from qa import loaders, report
+from qa import loaders, pbo, report
 
 ICON = {"critical": "✗", "warning": "!", "info": "·"}
 
@@ -45,6 +45,12 @@ def main(argv: list[str] | None = None) -> int:
     a.add_argument("-o", "--out", default=None, help="输出 HTML 路径")
     a.add_argument("--open", action="store_true", help="生成后用浏览器打开")
 
+    p_pbo = sub.add_parser("pbo", help="PBO 过拟合概率（需要「参数矩阵」而不是单条曲线）")
+    p_pbo.add_argument("csv", help="首列日期，其余每列是一组参数的期间收益")
+    p_pbo.add_argument("--splits", type=int, default=10, help="CSCV 切成几块（偶数，默认 10）")
+    p_pbo.add_argument("--ppy", type=int, default=252)
+    p_pbo.add_argument("--max-partitions", type=int, default=2000)
+
     b = sub.add_parser("batch", help="批量体检一个目录")
     b.add_argument("dir")
     b.add_argument("--trials", type=int, default=1)
@@ -52,6 +58,24 @@ def main(argv: list[str] | None = None) -> int:
     b.add_argument("-o", "--outdir", default="reports")
 
     args = p.parse_args(argv)
+
+    if args.cmd == "pbo":
+        path = Path(args.csv)
+        if not path.exists():
+            print(f"找不到文件：{path}", file=sys.stderr)
+            return 2
+        mat = loaders.load_matrix(path)
+        res = pbo.pbo_cscv(mat, args.splits, args.ppy, args.max_partitions)
+        print(f"\n参数矩阵 {mat.shape[1]} 组 × {mat.shape[0]} 个观测  "
+              f"CSCV 切 {res.n_splits} 块，枚举 {res.n_partitions} 个组合")
+        print(f"PBO = {res.pbo:.0%}   判定：{res.verdict}")
+        print(f"样本内最优那组（第 {res.best_is_col + 1} 列，全样本 Sharpe {res.best_is_sharpe:.2f}）")
+        print(f"  它在样本外的中位相对排名 {res.oos_rank_median:.2f}（0.5 = 和随机挑一样）")
+        print(f"  该组样本外平均 Sharpe {res.worst_oos_sharpe:.2f}")
+        print(f"参数邻域：左右各挪一格后平均 Sharpe {res.neighbor_mean_sharpe:.2f}，"
+              f"衰减 {res.neighbor_decay:.0%}")
+        print("  参考线：衰减 > 34% 视为「针尖参数」，与 PBO 一起决定要不要枪毙。")
+        return 0
 
     if args.cmd == "audit":
         path = Path(args.csv)

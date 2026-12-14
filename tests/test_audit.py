@@ -127,3 +127,34 @@ class TestAuditAndReport(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
+
+
+class TestPBO(unittest.TestCase):
+    """PBO 三个档位必须分得开：无边际 / 参数针尖 / 稳健。"""
+
+    def _matrix(self, name):
+        from qa import pbo
+        return pbo.pbo_cscv(loaders.load_matrix(SAMPLES / name), n_splits=10)
+
+    def test_three_samples_land_on_three_verdicts(self):
+        self.assertEqual(self._matrix("trials_overfit.csv").verdict, "无可验证边际")
+        self.assertEqual(self._matrix("trials_tuned.csv").verdict, "参数针尖")
+        self.assertEqual(self._matrix("trials_robust.csv").verdict, "稳健")
+
+    def test_robust_has_lower_pbo_than_tuned(self):
+        self.assertLess(self._matrix("trials_robust.csv").pbo,
+                        self._matrix("trials_tuned.csv").pbo)
+
+    def test_neighborhood_decay_flags_pin_parameter(self):
+        self.assertGreater(self._matrix("trials_tuned.csv").neighbor_decay, 0.5)
+        self.assertLess(self._matrix("trials_robust.csv").neighbor_decay, 0.34)
+
+    def test_single_column_is_rejected(self):
+        with self.assertRaises(ValueError):
+            from qa import pbo
+            pbo.pbo_cscv(pd.DataFrame({"a": np.random.default_rng(0).normal(0, 0.01, 200)}))
+
+    def test_matrix_loader_reads_dates_and_columns(self):
+        m = loaders.load_matrix(SAMPLES / "trials_robust.csv")
+        self.assertEqual(m.shape[1], 20)
+        self.assertTrue(m.index.is_monotonic_increasing)

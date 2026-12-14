@@ -13,6 +13,7 @@ from __future__ import annotations
 import argparse
 import sys
 
+
 # 指数代码 → 新浪格式（sh/sz 前缀）。规则：39 开头深市，其余沪市。
 def to_sina_symbol(symbol: str) -> str:
     s = symbol.strip().lower()
